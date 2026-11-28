@@ -19,7 +19,7 @@
 */
 
 window.SITE_CONFIG = {
-  SUBSCRIBE_ENDPOINT: "",          // e.g. "https://script.google.com/macros/s/XXXX/exec"
+  SUBSCRIBE_ENDPOINT: "https://script.google.com/macros/s/AKfycbwvdPq1GdybxLeiD-VylwbRYYixAZ-mhce6ojcgL4WuxfUlP-9yJs2GPpbRHAAAyt38/exec",          // e.g. "https://script.google.com/macros/s/XXXX/exec"
   AUTHOR: "Chaiitanya Bulusu",
   EMAIL: "bulusu@bulusuhub.com",
   LINKEDIN: "https://www.linkedin.com/in/bulusuchaiitanya",
