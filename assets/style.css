@@ -338,3 +338,17 @@ section.block.wrap { padding-left: 24px; padding-right: 24px; }
 .article .body hr { border: 0; border-top: 1px solid var(--line); margin: 2.2em 0; }
 .article .body .sources { font-family: var(--sans); font-size: 14px; line-height: 1.55; }
 .article .body .sources li { margin-bottom: .4em; word-break: break-word; }
+
+/* Share bar and counts on note pages */
+.byline { flex-wrap: wrap; }
+.note-stats { margin-left: auto; font-size: 13px; color: var(--faint); white-space: nowrap; }
+.note-stats span[data-k] { color: var(--muted); font-weight: 600; }
+.share { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-top { margin: -14px 0 30px; }
+.sh { font: 600 13px var(--sans); color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+      padding: 7px 13px; text-decoration: none; cursor: pointer; line-height: 1.2; }
+.sh:hover { color: var(--ink); border-color: var(--ink); }
+.sh.done { color: var(--ok); border-color: var(--ok); }
+.share-end { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
+.share-end h3 { font-family: var(--serif); font-size: 22px; margin-bottom: 12px; }
+@media (max-width: 600px) { .note-stats { margin-left: 0; width: 100%; } .sh { padding: 7px 11px; } }

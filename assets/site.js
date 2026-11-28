@@ -329,6 +329,53 @@
       .catch(function () { drawWall([]); });
   }
 
+  // ---------- article views, shares and share buttons ----------
+  var EP = CFG.SUBSCRIBE_ENDPOINT;
+  var statEls = document.querySelectorAll("[data-stats]");
+  function fmtNum(n) { n = +n || 0; return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n); }
+  function showStats(d) {
+    if (!d || !d.ok) return;
+    Array.prototype.forEach.call(statEls, function (el) {
+      el.querySelector('[data-k="views"]').textContent = fmtNum(d.views);
+      el.querySelector('[data-k="shares"]').textContent = fmtNum(d.shares);
+      el.hidden = false;
+    });
+  }
+  if (statEls.length && EP) {
+    var sslug = statEls[0].getAttribute("data-stats");
+    // Count a view once per reader per article per day; otherwise just read the totals.
+    var vkey = "cb_v_" + sslug, today = new Date().toISOString().slice(0, 10);
+    var act = store(vkey) === today ? "stats" : "hit";
+    fetch(EP + "?action=" + act + "&slug=" + encodeURIComponent(sslug))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (act === "hit") store(vkey, today); showStats(d); })
+      .catch(function () {});
+  }
+  function trackShare(slug, net) {
+    if (!EP || !slug) return;
+    fetch(EP + "?action=share&slug=" + encodeURIComponent(slug) + "&net=" + encodeURIComponent(net), { keepalive: true })
+      .then(function (r) { return r.json(); }).then(showStats).catch(function () {});
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".share"), function (bar) {
+    var slug = bar.getAttribute("data-slug"), url = bar.getAttribute("data-url"), title = bar.getAttribute("data-title");
+    var nat = bar.querySelector('[data-net="native"]');
+    if (nat && navigator.share) nat.hidden = false;
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest(".sh"); if (!b) return;
+      var net = b.getAttribute("data-net");
+      if (net === "copy") {
+        e.preventDefault();
+        var done = function () { b.textContent = "Link copied"; b.classList.add("done"); setTimeout(function () { b.textContent = "Copy link"; b.classList.remove("done"); }, 2000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { window.prompt("Copy this link:", url); });
+        else window.prompt("Copy this link:", url);
+      } else if (net === "native") {
+        e.preventDefault();
+        navigator.share({ title: title, url: url }).catch(function () {});
+      }
+      trackShare(slug, net);
+    });
+  });
+
   // ---------- light / dark toggle ----------
   var tbtn = document.getElementById("theme-toggle");
   if (tbtn) tbtn.addEventListener("click", function () {

@@ -39,15 +39,39 @@ document.documentElement.setAttribute("data-theme",t);})();
 </header>
 
 <main class="wrap">
+  {% capture share_url %}{{ page.url | absolute_url }}{% endcapture %}{% capture share_enc %}{{ share_url | cgi_escape }}{% endcapture %}{% capture title_enc %}{{ page.title | cgi_escape | replace: "+", "%20" }}{% endcapture %}
   <article class="post article">
     <div class="meta"><span>{{ page.date | date: "%b %-d, %Y" }}</span><span class="track">{{ page.track | default: "Industrial AI" }}</span>{% if page.read_time %}<span>{{ page.read_time }}</span>{% endif %}</div>
     <h1>{{ page.title }}</h1>
     {% if page.subtitle %}<p class="dek">{{ page.subtitle }}</p>{% endif %}
-    <div class="byline"><img src="/assets/cb.jpg" alt=""><span><strong>Chaiitanya Bulusu</strong></span></div>
+    <div class="byline"><img src="/assets/cb.jpg" alt=""><span><strong>Chaiitanya Bulusu</strong></span>
+      <span class="note-stats" data-stats="{{ page.slug }}" hidden><span data-k="views">0</span> views &middot; <span data-k="shares">0</span> shares</span></div>
+    <div class="share share-top" data-slug="{{ page.slug }}" data-url="{{ share_url }}" data-title="{{ page.title | escape }}">
+      <a class="sh" data-net="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_enc }}" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="sh" data-net="x" href="https://twitter.com/intent/tweet?url={{ share_enc }}&amp;text={{ title_enc }}" target="_blank" rel="noopener">X</a>
+      <a class="sh" data-net="facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ share_enc }}" target="_blank" rel="noopener">Facebook</a>
+      <a class="sh" data-net="whatsapp" href="https://wa.me/?text={{ title_enc }}%20{{ share_enc }}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="sh" data-net="telegram" href="https://t.me/share/url?url={{ share_enc }}&amp;text={{ title_enc }}" target="_blank" rel="noopener">Telegram</a>
+      <button class="sh" type="button" data-net="copy">Copy link</button>
+      <button class="sh sh-native" type="button" data-net="native" hidden>More&hellip;</button>
+    </div>
     <div class="body">
 {{ content }}
     </div>
   </article>
+
+  <div class="share-end">
+    <h3>Share this note</h3>
+    <div class="share" data-slug="{{ page.slug }}" data-url="{{ share_url }}" data-title="{{ page.title | escape }}">
+      <a class="sh" data-net="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_enc }}" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="sh" data-net="x" href="https://twitter.com/intent/tweet?url={{ share_enc }}&amp;text={{ title_enc }}" target="_blank" rel="noopener">X</a>
+      <a class="sh" data-net="facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ share_enc }}" target="_blank" rel="noopener">Facebook</a>
+      <a class="sh" data-net="whatsapp" href="https://wa.me/?text={{ title_enc }}%20{{ share_enc }}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="sh" data-net="telegram" href="https://t.me/share/url?url={{ share_enc }}&amp;text={{ title_enc }}" target="_blank" rel="noopener">Telegram</a>
+      <button class="sh" type="button" data-net="copy">Copy link</button>
+      <button class="sh sh-native" type="button" data-net="native" hidden>More&hellip;</button>
+    </div>
+  </div>
 
   <div class="post-discuss">
     <h3>Discuss this note</h3>

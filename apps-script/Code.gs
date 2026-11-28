@@ -27,6 +27,8 @@ function book() { return SpreadsheetApp.openById(SHEET_ID); }
 var SUBS = "Subscribers";
 var OUTBOX = "Outbox";
 var IDEAS = "Ideas";
+var STATS = "Stats";
+var NETS = ["linkedin", "x", "facebook", "whatsapp", "telegram", "copy", "native"];
 
 /** Run once from the editor. Creates the sheets and a private unsubscribe secret. */
 function setup() {
@@ -85,6 +87,9 @@ function doPost(e) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === "ideas") return json({ ideas: approvedIdeas() });
+  if (p.action === "hit") return json(bump(p.slug, "view"));
+  if (p.action === "share") return json(bump(p.slug, String(p.net || "")));
+  if (p.action === "stats") return json(bump(p.slug, null));
   if (p.action === "unsubscribe" && p.email && p.t === token(p.email)) {
     var sheet = book().getSheetByName(SUBS);
     var row = findRow(sheet, String(p.email).toLowerCase());
@@ -161,6 +166,50 @@ function approvedIdeas() {
     })
     .reverse()
     .slice(0, 60);
+}
+
+// ---------- article views and shares ----------
+function statsSheet() {
+  var ss = book();
+  var s = ss.getSheetByName(STATS);
+  if (!s) {
+    s = ss.insertSheet(STATS);
+    s.appendRow(["Article", "Views", "Shares", "LinkedIn", "X", "Facebook", "WhatsApp", "Telegram", "Copy link", "Phone share", "Last viewed"]);
+    s.setFrozenRows(1);
+    s.getRange("A1:K1").setFontWeight("bold");
+  }
+  return s;
+}
+
+/** kind: "view", a network name from NETS, or null to just read the counts. */
+function bump(slug, kind) {
+  slug = String(slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 80);
+  if (!slug) return { ok: false };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var s = statsSheet(), last = s.getLastRow(), row = 0;
+    if (last >= 2) {
+      var ids = s.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === slug) { row = i + 2; break; }
+    }
+    if (!row) {
+      if (!kind) return { ok: true, views: 0, shares: 0 };
+      s.appendRow([slug, 0, 0, 0, 0, 0, 0, 0, 0, 0, ""]);
+      row = s.getLastRow();
+    }
+    var r = s.getRange(row, 1, 1, 11).getValues()[0];
+    var changed = false;
+    if (kind === "view") { r[1] = (+r[1] || 0) + 1; r[10] = new Date(); changed = true; }
+    else if (kind) {
+      var k = NETS.indexOf(kind);
+      if (k >= 0) { r[2] = (+r[2] || 0) + 1; r[3 + k] = (+r[3 + k] || 0) + 1; changed = true; }
+    }
+    if (changed) s.getRange(row, 1, 1, 11).setValues([r]);
+    return { ok: true, views: +r[1] || 0, shares: +r[2] || 0 };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ---------- helpers ----------
