@@ -20,13 +20,17 @@ var SETTINGS = {
   POSTAL_ADDRESS: "REPLACE WITH YOUR POSTAL ADDRESS OR PO BOX"
 };
 
+// The Google Sheet that stores subscribers, outbox and ideas ("bulusuhub subscribers").
+var SHEET_ID = "19HdN9mN9EokITfmV8IUCrr0SWt02ghXCWSojFNV__9g";
+function book() { return SpreadsheetApp.openById(SHEET_ID); }
+
 var SUBS = "Subscribers";
 var OUTBOX = "Outbox";
 var IDEAS = "Ideas";
 
 /** Run once from the editor. Creates the sheets and a private unsubscribe secret. */
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = book();
   var s = ss.getSheetByName(SUBS) || ss.insertSheet(SUBS);
   if (s.getLastRow() === 0) {
     s.appendRow(["Email", "Status", "Subscribed at", "Source", "Page", "Unsubscribed at"]);
@@ -61,7 +65,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUBS);
+    var sheet = book().getSheetByName(SUBS);
     var row = findRow(sheet, email);
     var now = new Date();
     if (row) {
@@ -82,7 +86,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === "ideas") return json({ ideas: approvedIdeas() });
   if (p.action === "unsubscribe" && p.email && p.t === token(p.email)) {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUBS);
+    var sheet = book().getSheetByName(SUBS);
     var row = findRow(sheet, String(p.email).toLowerCase());
     if (row) sheet.getRange(row, 2, 1, 5).setValues([["unsubscribed",
       sheet.getRange(row, 3).getValue(), sheet.getRange(row, 4).getValue(), sheet.getRange(row, 5).getValue(), new Date()]]);
@@ -96,7 +100,7 @@ function doGet(e) {
  * Add a row to Outbox (Title, URL, Summary), then run this, or let a daily trigger run it.
  */
 function sendNextPost() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = book();
   var outbox = ss.getSheetByName(OUTBOX);
   var rows = outbox.getDataRange().getValues();
   var r = -1;
@@ -140,7 +144,7 @@ function saveIdea(p) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    SpreadsheetApp.getActiveSpreadsheet().getSheetByName(IDEAS)
+    book().getSheetByName(IDEAS)
       .appendRow([new Date(), clip(p.name), String(p.role || "").slice(0, 100), idea, "pending"]);
   } finally { lock.releaseLock(); }
   return json({ ok: true });
@@ -148,7 +152,7 @@ function saveIdea(p) {
 
 /** Approved ideas, newest first. Only name, role, idea and date are made public. */
 function approvedIdeas() {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(IDEAS);
+  var sheet = book().getSheetByName(IDEAS);
   if (!sheet || sheet.getLastRow() < 2) return [];
   return sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getValues()
     .filter(function (r) { return String(r[4]).trim().toLowerCase() === "approved" && r[3]; })
