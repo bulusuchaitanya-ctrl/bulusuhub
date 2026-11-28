@@ -8,7 +8,9 @@
 | post.html | Yes | Page that shows one daily note, with its discussion |
 | community.html | Yes | Community: idea form, idea wall, discussion rooms |
 | assets/style.css, assets/site.js | Yes (keep the `assets` folder) | Design and behaviour |
-| data/content.js | Yes (keep the `data` folder) | **Your content. The only file you edit to publish.** |
+| data/content.js | Yes (keep the `data` folder) | Settings, published articles, interviews, speaking photos |
+| _posts/ , _layouts/ , _config.yml , notes.json | Yes | The note publishing system: one file per note in `_posts` |
+| NEW-NOTE-TEMPLATE.md | Optional | How to publish a note |
 | apps-script/Code.gs | No | Paste into Google Apps Script (step 2) |
 | SETUP.md | No | This guide |
 
@@ -32,10 +34,7 @@
 **Test:** open bulusuhub.com, subscribe with your own email, and check that a row appears in the **Subscribers** tab.
 
 ## Step 3: Publish a daily note
-1. In `data/content.js`, copy an existing post block and paste it at the **top** of the `posts` list. Change `id`, `date`, `title`, `track`, `summary`, `body`.
-2. Upload `content.js` to GitHub. The note is live at `https://bulusuhub.com/post.html?p=YOUR-ID`.
-3. To email it: in the Google Sheet **Outbox** tab, add a row with Title, URL and Summary. Then in Apps Script run **sendNextPost**.
-4. To automate sending: Apps Script → **Triggers** (clock icon) → **Add Trigger** → function `sendNextPost`, event source **Time-driven**, **Day timer**, pick an hour. Each day it sends the next unsent Outbox row (and does nothing if there is none).
+Each note is a separate file in the `_posts` folder. Follow **NEW-NOTE-TEMPLATE.md**: create one file, paste the template, write, commit. No other page needs editing. GitHub Pages builds the note page, updates the home and Writing lists (via `notes.json`) and the RSS feed (`/feed.xml`) automatically.
 
 ## Step 4: Add a published article
 In `data/content.js`, edit the `articles` list. When a piece goes live, paste its link into `url` and change `status` to `"Published"`. The five pieces already listed are marked Forthcoming with no links.

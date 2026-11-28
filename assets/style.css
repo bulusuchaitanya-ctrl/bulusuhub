@@ -322,3 +322,19 @@ section.block.wrap { padding-left: 24px; padding-right: 24px; }
 .gallery { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 860px) { .gallery { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .gallery { grid-template-columns: 1fr; } }
+
+/* Long-form note pages (_posts) */
+.article .dek { font-size: 21px; line-height: 1.45; color: var(--muted); margin: -12px 0 24px; font-family: var(--serif); }
+.article .body h2 { font-family: var(--serif); font-size: 27px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; margin: 1.8em 0 0.6em; }
+.article .body h3 { font-family: var(--serif); font-size: 21px; margin: 1.5em 0 0.5em; }
+.article .body ul, .article .body ol { margin: 0 0 1.3em 1.3em; }
+.article .body li { margin-bottom: 0.6em; }
+.article .body a { color: var(--accent); text-underline-offset: 3px; }
+.article .body img { display: block; max-width: 100%; height: auto; margin: 1.6em auto 0.4em; border-radius: 10px;
+                     border: 1px solid var(--line); background: #fff; }
+.article .body p.caption, .article .body img + em { display: block; font-family: var(--sans); font-size: 14px; color: var(--muted);
+                     text-align: center; margin-bottom: 1.6em; }
+.article .body blockquote { border-left: 3px solid var(--accent); padding-left: 18px; color: var(--muted); margin: 1.4em 0; }
+.article .body hr { border: 0; border-top: 1px solid var(--line); margin: 2.2em 0; }
+.article .body .sources { font-family: var(--sans); font-size: 14px; line-height: 1.55; }
+.article .body .sources li { margin-bottom: .4em; word-break: break-word; }

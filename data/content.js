@@ -7,15 +7,9 @@
      Paste your Google Apps Script web app URL here (see SETUP.md).
      Until you do, the subscribe form shows a "not connected yet" note.
 
-  2) DAILY POSTS (posts list)
-     Add a new post at the TOP of the list each day. Fields:
-       id:      short unique slug, lowercase, hyphens only (used in the URL)
-       date:    "YYYY-MM-DD"
-       title:   headline
-       track:   "Industrial AI" or "Physical AI"
-       summary: one or two sentences shown in the list
-       body:    the full post. Separate paragraphs with a blank line.
-                Lines starting with "## " become subheadings.
+  2) DAILY NOTES
+     No longer edited here. Each note is its own file in the _posts folder.
+     See NEW-NOTE-TEMPLATE.md for the two-minute routine.
 
   3) PUBLISHED ARTICLES (articles list)
      Your pieces in magazines and other sites. Fields:
@@ -64,26 +58,9 @@ window.COMMUNITY_TOPICS = [
 ];
 
 window.SITE_DATA = {
-  posts: [
-    {
-      id: "why-this-journal",
-      date: "2026-11-25",
-      title: "Why I am writing one note a day on industrial AI",
-      track: "Industrial AI",
-      summary: "Most industrial AI works in the pilot and stalls before the plant. This journal is a daily record of why, and what fixes it.",
-      body: `Most industrial AI does not fail in the lab. It fails in the gap between a pilot that worked and a plant that never adopted it.
-
-I have spent two decades in that gap: selling automation, building analytics products, and sitting with maintenance teams in cement, steel, pulp, tyre and chemical plants across several countries.
-
-## What to expect here
-
-One short note every day. Some on industrial AI: reliability, prescriptive maintenance, why pilots stall. Some on physical AI: robots, autonomy and machines that act in the real world.
-
-No vendor pitches. Just what I see working, what does not, and why.
-
-If that is useful to you, subscribe and it will arrive in your inbox.`
-    }
-  ],
+  // Daily notes now live as separate files in the _posts folder (see NEW-NOTE-TEMPLATE.md).
+  // This list is kept only as a fallback and can stay empty.
+  posts: [],
 
   articles: [
     {

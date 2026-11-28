@@ -25,6 +25,11 @@
     } catch (e) { return null; }
   }
   var posts = (DATA.posts || []).slice().sort(byDateDesc);
+  function postHref(p) { return p.url ? p.url : "post.html?p=" + encodeURIComponent(p.id); }
+  var redrawPosts = function () {};
+  // Site root, worked out from where this script lives (works on every page depth).
+  var scriptEl = document.querySelector('script[src*="assets/site.js"]');
+  var ROOT = scriptEl ? new URL("../", scriptEl.src).href : "";
   var articles = (DATA.articles || []).slice().sort(byDateDesc);
 
   // ---------- home: daily posts ----------
@@ -37,7 +42,7 @@
       postsEl.innerHTML = shown.length ? shown.map(function (p) {
         return '<li class="item"><div class="meta"><span>' + esc(fmtDate(p.date)) + '</span>' +
           (p.track ? '<span class="track">' + esc(p.track) + '</span>' : '') + '</div>' +
-          '<h3><a href="post.html?p=' + encodeURIComponent(p.id) + '">' + esc(p.title) + '</a></h3>' +
+          '<h3><a href="' + esc(postHref(p)) + '">' + esc(p.title) + '</a></h3>' +
           (p.summary ? '<p>' + esc(p.summary) + '</p>' : '') + '</li>';
       }).join("") : '<li class="empty">No posts in this track yet.</li>';
       var more = document.getElementById("posts-more");
@@ -46,6 +51,7 @@
     var moreBtn = document.getElementById("posts-more");
     if (moreBtn) moreBtn.addEventListener("click", function () { showingAll = true; renderPosts(); });
     wireFilters("post-filters", function (v) { postFilter = v; renderPosts(); });
+    redrawPosts = renderPosts;
     renderPosts();
   }
 
@@ -88,10 +94,30 @@
 
   // ---------- home: latest + counts ----------
   var hn = document.getElementById("home-notes");
-  if (hn) hn.innerHTML = posts.slice(0, 3).map(function (p) {
-    return '<li class="item"><div class="meta"><span>' + esc(fmtDate(p.date)) + '</span>' + (p.track ? '<span class="track">' + esc(p.track) + '</span>' : '') +
-      '</div><h3><a href="post.html?p=' + encodeURIComponent(p.id) + '">' + esc(p.title) + '</a></h3></li>';
-  }).join("") || '<li class="empty">First note coming soon.</li>';
+  function drawHomeNotes() {
+    if (!hn) return;
+    hn.innerHTML = posts.slice(0, 3).map(function (p) {
+      return '<li class="item"><div class="meta"><span>' + esc(fmtDate(p.date)) + '</span>' + (p.track ? '<span class="track">' + esc(p.track) + '</span>' : '') +
+        '</div><h3><a href="' + esc(postHref(p)) + '">' + esc(p.title) + '</a></h3></li>';
+    }).join("") || '<li class="empty">First note coming soon.</li>';
+  }
+  drawHomeNotes();
+
+  // ---------- notes published as files in _posts/ (built by GitHub Pages into notes.json) ----------
+  if (ROOT && (document.getElementById("posts") || hn)) {
+    fetch(ROOT + "notes.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        if (!Array.isArray(list) || !list.length) return;
+        var seen = {};
+        list.forEach(function (n) { seen[n.id] = true; });
+        posts = list.map(function (n) { n.url = ROOT + String(n.url || "").replace(/^\//, ""); return n; })
+          .concat(posts.filter(function (p) { return !seen[p.id]; }))
+          .sort(byDateDesc);
+        redrawPosts(); drawHomeNotes();
+      })
+      .catch(function () {});
+  }
   var ha = document.getElementById("home-articles");
   if (ha) ha.innerHTML = articles.filter(function (a) { return a.url && a.status !== "Forthcoming"; }).slice(0, 4).map(function (a) {
     return '<li class="item"><div class="meta"><span>' + esc(a.outlet) + '</span><span>' + esc(fmtDate(a.date)) + '</span></div>' +
@@ -117,6 +143,7 @@
     var id = new URLSearchParams(location.search).get("p");
     var idx = -1;
     posts.forEach(function (p, i) { if (p.id === id) idx = i; });
+    if (idx < 0 && id && ROOT) { location.replace(ROOT + "notes/" + encodeURIComponent(id) + "/"); return; }
     if (idx < 0) {
       postEl.innerHTML = '<h1>Post not found</h1><p><a href="index.html">Back to all writing</a></p>';
     } else {
@@ -234,7 +261,9 @@
 
   // comments under a daily note
   var postComments = document.getElementById("post-comments");
-  if (postComments) {
+  if (postComments && postComments.getAttribute("data-term")) {
+    mountGiscus(postComments, postComments.getAttribute("data-term"));
+  } else if (postComments) {
     var pid = new URLSearchParams(location.search).get("p");
     if (pid && posts.some(function (x) { return x.id === pid; })) mountGiscus(postComments, "note: " + pid);
     else postComments.parentNode.style.display = "none";
