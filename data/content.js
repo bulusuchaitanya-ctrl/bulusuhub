@@ -27,6 +27,10 @@ window.SITE_CONFIG = {
   POPUP_SCROLL_PERCENT: 50,         // ...or after scrolling this far, whichever comes first
   POPUP_REPEAT_DAYS: 7,             // after closing, do not show again for this many days
 
+  // ---- Speaking: talks and events pulled live from your Sessionize speaker profile ----
+  SESSIONIZE_JSON: "https://sessionize.com/api/speaker/json/2gu6hsq5sd",
+  SESSIONIZE_PROFILE: "https://sessionize.com/chaitanya-bulusu",
+
   // ---- Community: discussions (Giscus, powered by GitHub Discussions; see SETUP.md step 5) ----
   // Copy these four values from giscus.app after enabling Discussions on your repository.
   GISCUS: {
