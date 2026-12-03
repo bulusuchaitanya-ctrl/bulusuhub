@@ -329,6 +329,40 @@
       .catch(function () { drawWall([]); });
   }
 
+  // ---------- speaking: live talks and events from Sessionize ----------
+  var talksEl = document.getElementById("talks");
+  if (talksEl && CFG.SESSIONIZE_JSON) {
+    var clipText = function (t, n) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "\u2026" : t; };
+    fetch(CFG.SESSIONIZE_JSON)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var ss = d.sessions || [];
+        if (ss.length) {
+          talksEl.innerHTML = ss.map(function (x) {
+            return '<div class="topic"><h3>' + esc(x.title) + '</h3><p>' + esc(clipText(x.description, 220)) + '</p>' +
+              (x.sessionUrl ? '<a class="more-link" href="' + esc(x.sessionUrl) + '" target="_blank" rel="noopener">Talk details &rarr;</a>' : '') + '</div>';
+          }).join("");
+          var ln = document.getElementById("talks-live"); if (ln) ln.hidden = false;
+        }
+        var ev = d.events || [];
+        var evBox = document.getElementById("sz-events"), evList = document.getElementById("sz-event-list");
+        if (ev.length && evBox && evList) {
+          evList.innerHTML = ev.map(function (e) {
+            var name = e.name || e.title || "Event";
+            var when = e.eventStartDate || e.startDate || e.date || "";
+            var where = e.location || e.city || "";
+            var url = e.website || e.url || e.eventUrl || "";
+            return '<li><span class="t-when">' + esc(String(when).slice(0, 4) || "Event") + '</span><div><strong>' +
+              (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(name) + '</a>' : esc(name)) + '</strong>' +
+              (where ? ' ' + esc(where) + '.' : '') + (when ? ' ' + esc(fmtDate(String(when).slice(0, 10))) : '') + '</div></li>';
+          }).join("");
+          evBox.hidden = false;
+        }
+      })
+      .catch(function () {});
+  }
+
   // ---------- article views, shares and share buttons ----------
   var EP = CFG.SUBSCRIBE_ENDPOINT;
   var statEls = document.querySelectorAll("[data-stats]");
