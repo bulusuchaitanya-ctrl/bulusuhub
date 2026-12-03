@@ -352,3 +352,6 @@ section.block.wrap { padding-left: 24px; padding-right: 24px; }
 .share-end { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
 .share-end h3 { font-family: var(--serif); font-size: 22px; margin-bottom: 12px; }
 @media (max-width: 600px) { .note-stats { margin-left: 0; width: 100%; } .sh { padding: 7px 11px; } }
+.live-note { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--faint); }
+.topic .more-link { display: inline-block; margin-top: 6px; color: var(--accent); }
+.timeline a { color: var(--ink); }
