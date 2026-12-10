@@ -236,6 +236,14 @@ window.SITE_DATA = {
   // Interviews and features about you (same fields as articles)
   interviews: [
     {
+      title: "\u201cThe Physics Has No Passport\u201d: Chaitanya Bulusu on Building India and America's Industrial AI Bridge",
+      outlet: "Machine Maker",
+      date: "2026-11-30",
+      track: "Industrial AI",
+      url: "https://themachinemaker.com/technology/chaitanya-bulusu-industrial-ai-india-us-bridge/",
+      status: "Published"
+    },
+    {
       title: "Interview with Chaitanya Bulusu: Founder (Stealth Start-up)",
       outlet: "Entrepreneur Mindz",
       date: "2020-04-12",
