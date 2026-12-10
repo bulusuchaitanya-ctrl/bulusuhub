@@ -1,6 +1,0 @@
----
-layout: null
----
-{% assign seen = "|" %}{% assign n = 0 %}[{% for p in site.posts %}{% assign key = "|" | append: p.slug | append: "|" %}{% unless seen contains key %}{% assign seen = seen | append: p.slug | append: "|" %}{% if n > 0 %},{% endif %}{% assign n = n | plus: 1 %}
-  {"id": {{ p.slug | jsonify }}, "date": {{ p.date | date: "%Y-%m-%d" | jsonify }}, "title": {{ p.title | jsonify }}, "track": {{ p.track | default: "Industrial AI" | jsonify }}, "summary": {{ p.summary | jsonify }}, "url": {{ p.url | jsonify }}}{% endunless %}{% endfor %}
-]
