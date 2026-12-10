@@ -39,7 +39,7 @@ window.SITE_CONFIG = {
   },
 
   // ---- Home page: the word that rotates in the headline ----
-  HERO_ROTATE: ["heavy industry", "cement plants", "steel mills", "tyre plants", "pulp mills", "chemical plants", "fertilizer plants"],
+  HERO_ROTATE: ["manufacturers", "factories", "plant teams", "production lines", "operations leaders", "process plants", "discrete manufacturers"],
 
   // ---- Booking page for the 30-minute conversations (Google Calendar appointment schedule) ----
   // Paste its public link between the quotes. Every "Book" button on the site then opens it,
