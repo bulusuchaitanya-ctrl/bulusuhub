@@ -1,0 +1,19 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Chaiitanya Bulusu: notes for LinkedIn</title>
+    <link>{{ site.url }}</link>
+    <description>New notes from bulusuhub.com, with the text to post on LinkedIn.</description>
+    {% assign seen = "|" %}{% for p in site.posts limit: 20 %}{% assign key = "|" | append: p.slug | append: "|" %}{% if p.linkedin %}{% unless seen contains key %}{% assign seen = seen | append: p.slug | append: "|" %}
+    <item>
+      <title>{{ p.title | xml_escape }}</title>
+      <link>{{ p.url | absolute_url }}</link>
+      <guid isPermaLink="true">{{ p.url | absolute_url }}</guid>
+      <pubDate>{{ p.date | date_to_rfc822 }}</pubDate>
+      <description><![CDATA[{{ p.linkedin | strip }}]]></description>
+    </item>{% endunless %}{% endif %}{% endfor %}
+  </channel>
+</rss>

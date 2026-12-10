@@ -272,7 +272,7 @@ section.block { padding: 40px 0; border-top: 1px solid var(--line); }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 8px; }
 .list.compact .item { padding: 14px 0; }
 .list.compact h3 { font-size: 18px; margin: 4px 0 0; }
-.list.compact p { display: none; }
+.list.compact p:not(.source) { display: none; }
 
 .band { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; padding: 36px; margin: 40px 0 8px;
         background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
@@ -369,3 +369,8 @@ section.block.wrap { padding-left: 24px; padding-right: 24px; }
 .article .body td:not(:first-child), .article .body th:not(:first-child) { text-align: right; }
 .article .body td:not(:first-child) { white-space: nowrap; }
 @media (max-width: 600px) { .article .body table { font-size: 14px; } .article .body th, .article .body td { padding: 8px 6px; } }
+
+/* "See the full article on example.com" source lines under outbound links */
+.list .item .source, .source { font-size: 13px; color: var(--muted); margin-top: 4px; font-family: var(--sans); }
+.source a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.source a:hover { text-decoration: underline; }

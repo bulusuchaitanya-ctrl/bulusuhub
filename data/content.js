@@ -27,9 +27,44 @@ window.SITE_CONFIG = {
   POPUP_SCROLL_PERCENT: 50,         // ...or after scrolling this far, whichever comes first
   POPUP_REPEAT_DAYS: 7,             // after closing, do not show again for this many days
 
+  // ---- Home page: announcement bar at the very top ----
+  // Change "id" whenever you change the text, so people who closed the old one see the new one.
+  // Set show: false to hide the bar.
+  ANNOUNCE: {
+    show: true,
+    id: "conversations-2027",
+    text: "Working on industrial AI? Let's have a 30-minute conversation.",
+    cta: "Book a time",
+    link: "#start"
+  },
+
+  // ---- Home page: the word that rotates in the headline ----
+  HERO_ROTATE: ["heavy industry", "cement plants", "steel mills", "tyre plants", "pulp mills", "chemical plants", "fertilizer plants"],
+
+  // ---- Booking page for the 30-minute conversations (Google Calendar appointment schedule) ----
+  // Paste its public link between the quotes. Every "Book" button on the site then opens it,
+  // and Google adds a Meet link to each booking. Leave empty to send people to the note form instead.
+  BOOKING_URL: "",
+
+  // ---- "Send a note" form ----
+  // Keep false until the updated Google Apps Script (apps-script/Code.gs) is deployed as a new version.
+  // While false, the form opens the visitor's email app with their message filled in.
+  // When true, notes are saved to the "Inquiries" tab of your Google Sheet and emailed to you.
+  INQUIRY_READY: false,
+
   // ---- Speaking: talks and events pulled live from your Sessionize speaker profile ----
   SESSIONIZE_JSON: "https://sessionize.com/api/speaker/json/2gu6hsq5sd",
   SESSIONIZE_PROFILE: "https://sessionize.com/chaitanya-bulusu",
+
+  // ---- LinkedIn: featured posts on the home page ----
+  // On LinkedIn open a post, click "..." then "Copy link to post", and paste the link
+  // as a new line at the TOP of this list (newest first). 3 to 6 posts look best.
+  LINKEDIN_POSTS: [
+    "https://www.linkedin.com/posts/bulusuchaiitanya_industrialai-operations-share-7525735124903260160-foAt/",
+    "https://www.linkedin.com/posts/bulusuchaiitanya_physicalai-industrialai-share-7525734584488214529-VMfE/",
+  ],
+  // Optional: a paid widget's embed code (e.g. Tagembed) between the backticks. Leave empty otherwise.
+  LINKEDIN_EMBED: ``,
 
   // ---- Community: discussions (Giscus, powered by GitHub Discussions; see SETUP.md step 5) ----
   // Copy these four values from giscus.app after enabling Discussions on your repository.
@@ -67,6 +102,23 @@ window.SITE_DATA = {
   posts: [],
 
   articles: [
+    {
+      title: "Anomaly Detection vs. Supervised Classification: Choosing a Deep Learning Approach When Defects Are Rare",
+      outlet: "Vision Systems Design",
+      date: "2026-12-10",
+      track: "Physical AI",
+      note: "/notes/when-defects-are-rare/",   // my summary on this site; the title links here
+      url: "https://www.vision-systems.com/nextgen/deep-learning-software/article/55424395/anomaly-detection-vs-supervised-classification-choosing-a-deep-learning-approach-when-defects-are-rare",
+      status: "Published"
+    },
+    {
+      title: "Automation Is Not Enough: Why Thailand's Next Factories Need to See",
+      outlet: "Thailand Business News",
+      date: "2026-12-09",
+      track: "Physical AI",
+      url: "https://www.thailand-business-news.com/opinion/344694-automation-is-not-enough-why-thailands-next-factories-need-to-see",
+      status: "Published"
+    },
     {
       title: "Why Cranes Break Differently, and Why Conventional Monitoring Misses It",
       outlet: "Machine Maker",

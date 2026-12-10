@@ -17,6 +17,7 @@ defaults:
   - scope: { path: "", type: posts }
     values: { layout: note }
 exclude:
+  - bulusuhub
   - apps-script
   - SETUP.md
   - NEW-NOTE-TEMPLATE.md

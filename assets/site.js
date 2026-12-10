@@ -55,8 +55,20 @@
     renderPosts();
   }
 
+  // ---------- outbound links: always say where the reader is going ----------
+  function domainOf(u) { var m = String(u || "").match(/^https?:\/\/(?:www\.)?([^\/?#]+)/i); return m ? m[1].toLowerCase() : ""; }
+  function outLine(a, kind) {
+    var d = domainOf(a.url);
+    return d ? '<p class="source">See the full ' + kind + ' on <a href="' + esc(a.url) + '" target="_blank" rel="noopener" title="Opens ' + esc(d) + ' in a new tab">' + esc(d) + ' <span class="arrow">&#8599;</span></a></p>' : "";
+  }
+  function itemTitle(a, live) {
+    if (!live) return esc(a.title);
+    if (a.note) return '<a href="' + esc(ROOT + String(a.note).replace(/^\//, "")) + '">' + esc(a.title) + '</a>';
+    return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" title="Opens ' + esc(domainOf(a.url)) + ' in a new tab">' + esc(a.title) + ' <span class="arrow">&#8599;</span></a>';
+  }
+
   // ---------- home: published articles + interviews ----------
-  function renderLinkList(elId, filterId, items) {
+  function renderLinkList(elId, filterId, items, kind) {
     var el = document.getElementById(elId);
     if (!el) return;
     var f = "All";
@@ -64,21 +76,19 @@
       var list = items.filter(function (a) { return f === "All" || a.track === f; });
       el.innerHTML = list.length ? list.map(function (a) {
         var live = a.url && a.status !== "Forthcoming";
-        var title = live
-          ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + ' <span class="arrow">&#8599;</span></a>'
-          : esc(a.title);
+        var title = itemTitle(a, live);
         return '<li class="item"><div class="meta"><span>' + esc(a.outlet) + '</span>' +
           (a.date ? '<span>' + esc(fmtDate(a.date)) + '</span>' : '') +
           (a.track ? '<span class="track">' + esc(a.track) + '</span>' : '') +
           (!live ? '<span class="badge">' + esc(a.status || "Forthcoming") + '</span>' : '') + '</div>' +
-          '<h3>' + title + '</h3></li>';
+          '<h3>' + title + '</h3>' + (live ? (a.note ? '<p class="source">My summary on this site. ' + outLine(a, kind || "article").replace(/^<p class="source">|<\/p>$/g, "") + '</p>' : outLine(a, kind || "article")) : '') + '</li>';
       }).join("") : '<li class="empty">Nothing in this track yet.</li>';
     }
     wireFilters(filterId, function (v) { f = v; draw(); });
     draw();
   }
-  renderLinkList("articles", "article-filters", articles);
-  renderLinkList("interviews", null, (DATA.interviews || []).slice().sort(byDateDesc));
+  renderLinkList("articles", "article-filters", articles, "article");
+  renderLinkList("interviews", null, (DATA.interviews || []).slice().sort(byDateDesc), "interview");
 
   function wireFilters(id, onChange) {
     var box = document.getElementById(id);
@@ -110,7 +120,7 @@
       .then(function (list) {
         if (!Array.isArray(list) || !list.length) return;
         var seen = {};
-        list.forEach(function (n) { seen[n.id] = true; });
+        list = list.filter(function (n) { if (seen[n.id]) return false; seen[n.id] = true; return true; });
         posts = list.map(function (n) { n.url = ROOT + String(n.url || "").replace(/^\//, ""); return n; })
           .concat(posts.filter(function (p) { return !seen[p.id]; }))
           .sort(byDateDesc);
@@ -121,7 +131,7 @@
   var ha = document.getElementById("home-articles");
   if (ha) ha.innerHTML = articles.filter(function (a) { return a.url && a.status !== "Forthcoming"; }).slice(0, 4).map(function (a) {
     return '<li class="item"><div class="meta"><span>' + esc(a.outlet) + '</span><span>' + esc(fmtDate(a.date)) + '</span></div>' +
-      '<h3><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + ' <span class="arrow">&#8599;</span></a></h3></li>';
+      '<h3>' + itemTitle(a, true) + '</h3>' + outLine(a, "article") + '</li>';
   }).join("");
   var sp = document.getElementById("stat-pieces");
   if (sp) sp.textContent = articles.filter(function (a) { return a.url && a.status !== "Forthcoming"; }).length + (DATA.interviews || []).filter(function (a) { return a.url; }).length;
@@ -363,6 +373,34 @@
       .catch(function () {});
   }
 
+  // ---------- LinkedIn: featured posts (official LinkedIn embeds) or a widget's embed code ----------
+  var liSec = document.getElementById("linkedin"), liBox = document.getElementById("li-feed");
+  var liCode = String(CFG.LINKEDIN_EMBED || "").trim();
+  var liPosts = (CFG.LINKEDIN_POSTS || []).map(function (u) {
+    var m = String(u || "").match(/(activity|share|ugcPost)[-:%3A]+(\d{15,})/i);
+    if (!m) return null;
+    var kind = m[1].toLowerCase() === "ugcpost" ? "ugcPost" : m[1].toLowerCase();
+    return { embed: "https://www.linkedin.com/embed/feed/update/urn:li:" + kind + ":" + m[2], link: String(u) };
+  }).filter(Boolean);
+  if (liSec && liBox && liPosts.length) {
+    liBox.className = "li-feed li-grid";
+    liBox.innerHTML = liPosts.slice(0, 9).map(function (p) {
+      return '<div class="li-card"><iframe src="' + esc(p.embed) + '" title="LinkedIn post by Chaiitanya Bulusu" loading="lazy" allowfullscreen></iframe>' +
+        '<a class="more-link" href="' + esc(p.link) + '" target="_blank" rel="noopener">Open on LinkedIn &rarr;</a></div>';
+    }).join("");
+    liSec.hidden = false;
+  } else if (liSec && liBox && liCode) {
+    liBox.innerHTML = liCode;
+    // Scripts added through innerHTML do not run, so re-create them.
+    Array.prototype.forEach.call(liBox.querySelectorAll("script"), function (old) {
+      var sc = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { sc.setAttribute(a.name, a.value); });
+      sc.text = old.text;
+      old.parentNode.replaceChild(sc, old);
+    });
+    liSec.hidden = false;
+  }
+
   // ---------- article views, shares and share buttons ----------
   var EP = CFG.SUBSCRIBE_ENDPOINT;
   var statEls = document.querySelectorAll("[data-stats]");
@@ -421,4 +459,12 @@
 
   // ---------- footer ----------
   var y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
+  // ---------- links inside notes: outbound links open in a new tab and say where they go ----------
+  Array.prototype.forEach.call(document.querySelectorAll(".article .body a[href^='http']"), function (a) {
+    var d = domainOf(a.href);
+    if (!d || d === location.hostname.replace(/^www\./, "")) return;
+    a.target = "_blank"; a.rel = "noopener";
+    if (!a.title) a.title = "Opens " + d + " in a new tab";
+    if (!/\u2197/.test(a.textContent)) a.insertAdjacentHTML("beforeend", ' <span class="arrow" aria-hidden="true">&#8599;</span>');
+  });
 })();
