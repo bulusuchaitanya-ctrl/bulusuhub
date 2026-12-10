@@ -26,7 +26,7 @@
 
   /* Rotating word in the headline */
   var rotor = $("rotor");
-  var words = CFG.HERO_ROTATE || ["heavy industry", "cement plants", "steel mills", "tyre plants", "pulp mills", "chemical plants", "fertilizer plants"];
+  var words = CFG.HERO_ROTATE || ["manufacturers", "factories", "plant teams", "production lines", "operations leaders", "process plants", "discrete manufacturers"];
   if (rotor && !reduce && words.length > 1) {
     var w = 0;
     setInterval(function () {
